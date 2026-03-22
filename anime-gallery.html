@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Anime Art Gallery</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@300;400;700;900&family=Noto+Serif+JP:wght@300;400;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#0d0d14;
+  --surface:#13131f;
+  --surface2:#1a1a2a;
+  --border:rgba(180,140,255,0.12);
+  --accent:#b48cff;
+  --accent2:#ff6eb4;
+  --accent3:#6ef0ff;
+  --text:#e8e2ff;
+  --muted:#7a748a;
+  --card:#16162a;
+}
+
+html{scroll-behavior:smooth}
+
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Zen Kaku Gothic New',sans-serif;
+  min-height:100vh;
+  cursor:none;
+  overflow-x:hidden;
+}
+
+/* CUSTOM CURSOR */
+#cursor{
+  position:fixed;width:12px;height:12px;
+  background:var(--accent);border-radius:50%;
+  pointer-events:none;z-index:9999;
+  transform:translate(-50%,-50%);
+  transition:transform 0.1s,background 0.2s;
+  mix-blend-mode:screen;
+}
+#cursor-ring{
+  position:fixed;width:36px;height:36px;
+  border:1px solid rgba(180,140,255,0.4);border-radius:50%;
+  pointer-events:none;z-index:9998;
+  transform:translate(-50%,-50%);
+  transition:all 0.15s ease;
+}
+
+/* STARS BG */
+#stars{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.star{position:absolute;background:#fff;border-radius:50%;animation:twinkle var(--d) ease-in-out infinite alternate}
+@keyframes twinkle{0%{opacity:0.1}100%{opacity:0.7}}
+
+/* SAKURA PETALS */
+.petal{
+  position:fixed;top:-20px;pointer-events:none;z-index:1;
+  width:8px;height:8px;
+  background:linear-gradient(135deg,#ffb7d5,#ff6eb4);
+  border-radius:50% 0 50% 0;
+  animation:fall linear infinite;
+  opacity:0;
+}
+@keyframes fall{
+  0%{transform:translateY(-20px) rotate(0deg);opacity:0.7}
+  100%{transform:translateY(110vh) rotate(720deg);opacity:0}
+}
+
+/* SCANLINES OVERLAY */
+body::after{
+  content:'';position:fixed;inset:0;z-index:2;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.03) 2px,rgba(0,0,0,0.03) 4px);
+}
+
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  padding:1rem 2.5rem;
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(13,13,20,0.85);
+  border-bottom:1px solid var(--border);
+  backdrop-filter:blur(12px);
+}
+.logo{
+  font-family:'Noto Serif JP',serif;
+  font-size:1.4rem;font-weight:700;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  letter-spacing:0.05em;
+}
+.logo-jp{font-size:0.65rem;letter-spacing:0.3em;color:var(--muted);display:block;margin-top:1px;font-family:'Zen Kaku Gothic New',sans-serif;font-weight:300}
+.nav-right{display:flex;align-items:center;gap:2rem}
+.nav-links{display:flex;gap:1.8rem;list-style:none}
+.nav-links a{
+  font-size:0.7rem;letter-spacing:0.18em;text-transform:uppercase;
+  color:var(--muted);text-decoration:none;transition:color 0.2s;
+  position:relative;
+}
+.nav-links a::after{
+  content:'';position:absolute;bottom:-4px;left:0;width:0;height:1px;
+  background:var(--accent);transition:width 0.25s;
+}
+.nav-links a:hover{color:var(--accent)}
+.nav-links a:hover::after{width:100%}
+
+/* HERO */
+.hero{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  text-align:center;padding:6rem 2rem 4rem;
+  position:relative;z-index:3;
+}
+.hero-inner{max-width:700px}
+.hero-eyebrow{
+  font-size:0.65rem;letter-spacing:0.4em;text-transform:uppercase;
+  color:var(--accent3);margin-bottom:1.5rem;
+  display:flex;align-items:center;justify-content:center;gap:1rem;
+}
+.hero-eyebrow::before,.hero-eyebrow::after{content:'';flex:1;max-width:60px;height:1px;background:var(--accent3);opacity:0.4}
+.hero-title{
+  font-family:'Noto Serif JP',serif;
+  font-size:clamp(2.8rem,8vw,5.5rem);
+  line-height:1.05;font-weight:700;
+  margin-bottom:0.3rem;
+}
+.hero-title .line1{color:var(--text)}
+.hero-title .line2{
+  background:linear-gradient(90deg,var(--accent2),var(--accent),var(--accent3));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  display:block;font-style:italic;
+}
+.hero-jp{
+  font-family:'Noto Serif JP',serif;font-size:0.9rem;font-weight:300;
+  color:var(--muted);letter-spacing:0.4em;margin:1rem 0 2rem;
+}
+.hero-desc{
+  font-size:0.85rem;line-height:1.9;color:rgba(232,226,255,0.6);
+  max-width:480px;margin:0 auto 2.5rem;
+}
+.hero-cta{
+  display:inline-flex;align-items:center;gap:0.6rem;
+  border:1px solid rgba(180,140,255,0.4);
+  color:var(--accent);padding:0.8rem 2rem;
+  font-size:0.7rem;letter-spacing:0.18em;text-transform:uppercase;
+  cursor:pointer;background:none;font-family:inherit;
+  transition:all 0.25s;text-decoration:none;
+}
+.hero-cta:hover{background:rgba(180,140,255,0.1);border-color:var(--accent)}
+.scroll-hint{
+  position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);
+  font-size:0.6rem;letter-spacing:0.25em;color:var(--muted);
+  display:flex;flex-direction:column;align-items:center;gap:0.5rem;
+}
+.scroll-hint::after{
+  content:'';width:1px;height:40px;
+  background:linear-gradient(var(--accent),transparent);
+  animation:scrollPulse 2s ease-in-out infinite;
+}
+@keyframes scrollPulse{0%,100%{opacity:0.3}50%{opacity:1}}
+
+/* STATS BAR */
+.stats-bar{
+  position:relative;z-index:3;
+  display:flex;justify-content:center;gap:0;
+  border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+  background:var(--surface);
+}
+.stat{
+  flex:1;max-width:200px;text-align:center;padding:1.5rem 1rem;
+  border-right:1px solid var(--border);
+}
+.stat:last-child{border-right:none}
+.stat-num{
+  font-family:'Noto Serif JP',serif;font-size:1.8rem;font-weight:700;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.stat-label{font-size:0.6rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin-top:0.3rem}
+
+/* GALLERY SECTION */
+.gallery-section{position:relative;z-index:3;padding:4rem 2rem}
+.section-header{
+  display:flex;align-items:center;justify-content:space-between;
+  max-width:1200px;margin:0 auto 2.5rem;
+}
+.section-title{
+  font-family:'Noto Serif JP',serif;font-size:1.6rem;font-weight:700;
+}
+.section-title span{color:var(--accent);font-style:italic}
+
+/* FILTER */
+.filter-row{
+  display:flex;gap:0.5rem;flex-wrap:wrap;
+  max-width:1200px;margin:0 auto 2rem;
+}
+.tag-btn{
+  background:none;border:1px solid var(--border);
+  color:var(--muted);font-family:inherit;
+  font-size:0.62rem;letter-spacing:0.14em;text-transform:uppercase;
+  padding:0.4rem 1rem;cursor:pointer;transition:all 0.18s;
+}
+.tag-btn:hover{border-color:var(--accent);color:var(--accent)}
+.tag-btn.active{background:var(--accent);border-color:var(--accent);color:#0d0d14}
+
+/* MASONRY GRID */
+.masonry{
+  max-width:1200px;margin:0 auto;
+  columns:4;column-gap:1rem;
+}
+@media(max-width:1100px){.masonry{columns:3}}
+@media(max-width:750px){.masonry{columns:2}}
+@media(max-width:480px){.masonry{columns:1}}
+
+.art-item{
+  break-inside:avoid;margin-bottom:1rem;
+  position:relative;cursor:pointer;overflow:hidden;
+  background:var(--card);
+  border:1px solid var(--border);
+  transition:border-color 0.25s,transform 0.3s cubic-bezier(0.22,1,0.36,1);
+  animation:fadeUp 0.5s ease both;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.art-item:hover{border-color:rgba(180,140,255,0.5);transform:translateY(-3px)}
+.art-item:hover .art-overlay{opacity:1}
+.art-item:hover .art-img{transform:scale(1.06)}
+
+.art-img-wrap{overflow:hidden;display:block}
+.art-img{width:100%;display:block;transition:transform 0.55s cubic-bezier(0.22,1,0.36,1)}
+
+.art-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(13,13,20,0.92) 35%,transparent);
+  opacity:0;transition:opacity 0.3s;
+  display:flex;flex-direction:column;justify-content:flex-end;
+  padding:1rem;
+}
+.art-name{font-family:'Noto Serif JP',serif;font-size:0.95rem;margin-bottom:0.25rem}
+.art-tag{font-size:0.58rem;letter-spacing:0.18em;text-transform:uppercase;color:var(--accent)}
+.art-badge{
+  position:absolute;top:0.6rem;right:0.6rem;
+  font-size:0.55rem;letter-spacing:0.14em;text-transform:uppercase;
+  padding:0.2rem 0.5rem;border:1px solid rgba(110,240,255,0.3);
+  color:var(--accent3);background:rgba(13,13,20,0.7);
+}
+
+/* UPLOAD ZONE */
+.upload-section{
+  position:relative;z-index:3;
+  max-width:1200px;margin:0 auto 4rem;padding:0 2rem;
+}
+.upload-zone{
+  border:1px dashed rgba(180,140,255,0.25);
+  padding:3rem 2rem;text-align:center;
+  transition:all 0.25s;cursor:pointer;
+  position:relative;overflow:hidden;
+  background:rgba(180,140,255,0.02);
+}
+.upload-zone::before{
+  content:'';position:absolute;inset:-2px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2),var(--accent3),var(--accent));
+  background-size:300% 100%;
+  animation:borderMove 4s linear infinite;
+  opacity:0;transition:opacity 0.3s;
+  mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  mask-composite:xor;-webkit-mask-composite:xor;
+  padding:1px;
+}
+@keyframes borderMove{0%{background-position:0% 50%}100%{background-position:300% 50%}}
+.upload-zone:hover::before,.upload-zone.drag-over::before{opacity:1}
+.upload-zone:hover,.upload-zone.drag-over{background:rgba(180,140,255,0.05)}
+
+.upload-kanji{
+  font-family:'Noto Serif JP',serif;font-size:2.5rem;font-weight:700;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  margin-bottom:0.5rem;line-height:1;
+}
+.upload-title{font-family:'Noto Serif JP',serif;font-size:1.1rem;margin-bottom:0.4rem}
+.upload-sub{font-size:0.65rem;letter-spacing:0.14em;color:var(--muted);text-transform:uppercase;margin-bottom:1.5rem}
+.upload-btn{
+  display:inline-block;
+  background:none;border:1px solid rgba(180,140,255,0.5);
+  color:var(--accent);font-family:inherit;
+  font-size:0.68rem;letter-spacing:0.16em;text-transform:uppercase;
+  padding:0.7rem 2rem;cursor:pointer;transition:all 0.2s;
+}
+.upload-btn:hover{background:rgba(180,140,255,0.12);border-color:var(--accent)}
+#file-input{display:none}
+
+/* LIGHTBOX */
+.lightbox{
+  display:none;position:fixed;inset:0;z-index:500;
+  background:rgba(5,5,10,0.97);
+  align-items:center;justify-content:center;
+  padding:2rem;
+}
+.lightbox.open{display:flex;animation:fadeIn 0.2s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.lb-inner{
+  display:flex;gap:2.5rem;align-items:center;
+  max-width:1100px;width:100%;
+}
+.lb-img-wrap{flex:1;min-width:0;text-align:center}
+.lb-img{max-width:100%;max-height:80vh;object-fit:contain;border:1px solid var(--border)}
+.lb-info{width:280px;flex-shrink:0}
+.lb-counter{
+  font-size:0.6rem;letter-spacing:0.25em;color:var(--accent3);
+  text-transform:uppercase;margin-bottom:1.2rem;
+}
+.lb-title{font-family:'Noto Serif JP',serif;font-size:1.7rem;line-height:1.2;margin-bottom:0.4rem}
+.lb-tag{font-size:0.62rem;letter-spacing:0.18em;color:var(--accent);text-transform:uppercase;margin-bottom:1.5rem}
+.lb-line{height:1px;background:var(--border);margin-bottom:1.5rem}
+.lb-desc{font-size:0.78rem;line-height:1.9;color:rgba(232,226,255,0.6);margin-bottom:2rem}
+.lb-actions{display:flex;gap:0.6rem}
+.lb-btn{
+  flex:1;background:none;border:1px solid var(--border);
+  color:var(--muted);font-family:inherit;
+  font-size:0.6rem;letter-spacing:0.12em;text-transform:uppercase;
+  padding:0.5rem;cursor:pointer;transition:all 0.18s;
+}
+.lb-btn:hover{border-color:var(--accent);color:var(--accent)}
+.lb-close{
+  position:fixed;top:1.5rem;right:2rem;
+  width:42px;height:42px;display:flex;align-items:center;justify-content:center;
+  background:none;border:1px solid var(--border);color:var(--text);
+  font-size:1.2rem;cursor:pointer;transition:all 0.18s;z-index:510;
+}
+.lb-close:hover{border-color:var(--accent2);color:var(--accent2)}
+
+/* FOOTER */
+footer{
+  position:relative;z-index:3;
+  padding:2.5rem;
+  border-top:1px solid var(--border);
+  text-align:center;
+}
+.footer-logo{
+  font-family:'Noto Serif JP',serif;font-size:1.1rem;font-weight:700;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  margin-bottom:0.5rem;
+}
+.footer-sub{font-size:0.6rem;letter-spacing:0.25em;text-transform:uppercase;color:var(--muted)}
+.footer-divider{
+  width:60px;height:1px;
+  background:linear-gradient(90deg,transparent,var(--accent),transparent);
+  margin:1rem auto;
+}
+.footer-note{font-size:0.62rem;color:var(--muted);letter-spacing:0.08em}
+
+@media(max-width:700px){
+  nav{padding:0.8rem 1.2rem}
+  .gallery-section,.upload-section{padding:2rem 1rem}
+  .section-header{flex-direction:column;gap:1rem;align-items:flex-start}
+  .lb-inner{flex-direction:column}
+  .lb-info{width:100%}
+  .stats-bar{flex-wrap:wrap}
+  .stat{min-width:120px}
+}
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<canvas id="stars"></canvas>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">
+    AniCanvas
+    <span class="logo-jp">アニキャンバス</span>
+  </div>
+  <div class="nav-right">
+    <ul class="nav-links">
+      <li><a href="#gallery">Gallery</a></li>
+      <li><a href="#upload">Upload</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-eyebrow">Original Anime Art Gallery</div>
+    <h1 class="hero-title">
+      <span class="line1">My Anime</span>
+      <span class="line2">Artworks</span>
+    </h1>
+    <p class="hero-jp">アニメ · イラスト · アート</p>
+    <p class="hero-desc">A personal gallery showcasing original anime illustrations, fan art, and digital paintings. Every piece tells a story.</p>
+    <a href="#gallery" class="hero-cta">
+      <span>View Gallery</span>
+      <span>↓</span>
+    </a>
+  </div>
+  <div class="scroll-hint">Scroll</div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat">
+    <div class="stat-num" id="stat-total">0</div>
+    <div class="stat-label">Artworks</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num" id="stat-tags">0</div>
+    <div class="stat-label">Styles</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">∞</div>
+    <div class="stat-label">Passion</div>
+  </div>
+</div>
+
+<!-- GALLERY -->
+<section class="gallery-section" id="gallery">
+  <div class="section-header">
+    <h2 class="section-title">The <span>Collection</span></h2>
+  </div>
+  <div class="filter-row" id="filter-row">
+    <button class="tag-btn active" data-filter="all">All Works</button>
+  </div>
+  <div class="masonry" id="masonry"></div>
+</section>
+
+<!-- UPLOAD -->
+<div class="upload-section" id="upload">
+  <div class="upload-zone" id="upload-zone">
+    <div class="upload-kanji">画</div>
+    <div class="upload-title">Add Your Artwork</div>
+    <div class="upload-sub">JPG · PNG · WEBP · GIF &nbsp;|&nbsp; Up to 20MB</div>
+    <button class="upload-btn" onclick="document.getElementById('file-input').click()">Choose Files</button>
+    <input type="file" id="file-input" accept="image/*" multiple/>
+  </div>
+</div>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox">
+  <button class="lb-close" id="lb-close">✕</button>
+  <div class="lb-inner">
+    <div class="lb-img-wrap">
+      <img class="lb-img" id="lb-img" src="" alt=""/>
+    </div>
+    <div class="lb-info">
+      <div class="lb-counter" id="lb-counter"></div>
+      <div class="lb-title" id="lb-title"></div>
+      <div class="lb-tag" id="lb-tag"></div>
+      <div class="lb-line"></div>
+      <div class="lb-desc" id="lb-desc"></div>
+      <div class="lb-actions">
+        <button class="lb-btn" id="lb-prev">← Prev</button>
+        <button class="lb-btn" id="lb-next">Next →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">AniCanvas</div>
+  <div class="footer-sub">アニキャンバス</div>
+  <div class="footer-divider"></div>
+  <div class="footer-note">Personal Anime Art Gallery &nbsp;·&nbsp; All artwork is original</div>
+</footer>
+
+<script>
+// CURSOR
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX;my=e.clientY;
+  cursor.style.left=mx+'px';cursor.style.top=my+'px';
+});
+function animRing(){
+  rx+=(mx-rx)*0.12;ry+=(my-ry)*0.12;
+  ring.style.left=rx+'px';ring.style.top=ry+'px';
+  requestAnimationFrame(animRing);
+}
+animRing();
+document.querySelectorAll('a,button,.art-item,.upload-zone').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cursor.style.transform='translate(-50%,-50%) scale(2.5)';});
+  el.addEventListener('mouseleave',()=>{cursor.style.transform='translate(-50%,-50%) scale(1)';});
+});
+
+// STARS
+(function(){
+  const c=document.getElementById('stars');
+  const ctx=c.getContext('2d');
+  c.style.cssText='position:fixed;inset:0;z-index:0;pointer-events:none';
+  function resize(){c.width=innerWidth;c.height=innerHeight;}
+  resize();window.addEventListener('resize',resize);
+  const stars=Array.from({length:160},()=>({
+    x:Math.random()*innerWidth,y:Math.random()*innerHeight,
+    r:Math.random()*1.5+0.3,o:Math.random()
+  }));
+  let t=0;
+  function draw(){
+    ctx.clearRect(0,0,c.width,c.height);
+    t+=0.005;
+    stars.forEach((s,i)=>{
+      ctx.beginPath();
+      ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(255,255,255,${0.15+0.3*Math.abs(Math.sin(t+i*0.7))})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// SAKURA PETALS
+(function(){
+  const colors=['#ffb7d5','#ff6eb4','#ffd6e8','#ffadd6'];
+  function spawnPetal(){
+    const p=document.createElement('div');
+    p.className='petal';
+    p.style.cssText=`left:${Math.random()*100}vw;animation-duration:${6+Math.random()*8}s;animation-delay:${Math.random()*5}s;opacity:0;width:${6+Math.random()*6}px;height:${6+Math.random()*6}px;background:${colors[Math.floor(Math.random()*colors.length)]};border-radius:${Math.random()>0.5?'50% 0 50% 0':'0 50% 0 50%'};`;
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(),(14+Math.random()*8)*1000);
+  }
+  setInterval(spawnPetal,800);
+})();
+
+// PLACEHOLDER ART DATA
+const PLACEHOLDERS = [
+  {title:'Sakura Spirit',tag:'Fan Art',desc:'Cherry blossom wind spirit dancing through ancient ruins under a twilight sky.'},
+  {title:'Mecha Dawn',tag:'Mecha',desc:'A giant mech stands still at dawn, city lights reflected in its battle-worn armor.'},
+  {title:'Forest Shrine',tag:'Landscape',desc:'Hidden shrine deep in a forest where fireflies gather every summer solstice.'},
+  {title:'Void Walker',tag:'Original',desc:'A lone traveler between dimensions — neither here nor there, always moving.'},
+  {title:'Neo Tokyo Rain',tag:'Cyberpunk',desc:'Neon lights bleed into wet asphalt as umbrellas become reflective mirrors.'},
+  {title:'Sky Whale',tag:'Fantasy',desc:'Ancient sky whale migrating across cloud oceans, children watching from rooftops.'},
+  {title:'Katana Dusk',tag:'Action',desc:'Final standoff at golden hour — the blade catches light like a second sun.'},
+  {title:'Dreaming Koi',tag:'Soft Art',desc:'Koi fish swimming through cherry blossoms in a half-dream, half-waking world.'},
+];
+
+const ASPECT_H = [3,4,2,3,4,3,4,2];
+const ASPECT_W = [4,3,3,4,3,4,3,4];
+
+const GRAD_PAIRS = [
+  ['#0d0d2b','#b48cff'],['#1a0a2e','#ff6eb4'],['#0a1a2e','#6ef0ff'],
+  ['#1a0d0d','#ff8f6e'],['#0d1a14','#6effb4'],['#2e1a0a','#ffcf6e'],
+  ['#0d2e2a','#6ef0ff'],['#2e0a1a','#ff6eb4'],
+];
+
+function makeSVG(i,title,tag){
+  const [bg,ac]=GRAD_PAIRS[i%GRAD_PAIRS.length];
+  const w=ASPECT_W[i%ASPECT_W.length]*80, h=ASPECT_H[i%ASPECT_H.length]*80;
+  const circles=Array.from({length:4},(_,j)=>`<circle cx="${20+j*22}%" cy="${25+j*18}%" r="${15+j*10}" fill="none" stroke="${ac}" stroke-width="0.5" opacity="0.15"/>`).join('');
+  const lines=Array.from({length:5},(_,j)=>`<line x1="${j*25}%" y1="0" x2="${100-j*15}%" y2="100%" stroke="${ac}" stroke-width="0.3" opacity="0.1"/>`).join('');
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"><defs><radialGradient id="rg${i}" cx="40%" cy="35%"><stop offset="0%" stop-color="${ac}" stop-opacity="0.18"/><stop offset="100%" stop-color="${bg}"/></radialGradient></defs><rect width="${w}" height="${h}" fill="${bg}"/><rect width="${w}" height="${h}" fill="url(#rg${i})"/>${circles}${lines}<text x="50%" y="44%" dominant-baseline="middle" text-anchor="middle" fill="${ac}" opacity="0.7" font-size="${Math.min(w,h)*0.07}" font-family="serif" font-style="italic">${title}</text><text x="50%" y="58%" dominant-baseline="middle" text-anchor="middle" fill="${ac}" opacity="0.35" font-size="${Math.min(w,h)*0.045}" font-family="monospace" letter-spacing="3">${tag.toUpperCase()}</text></svg>`;
+  return 'data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(svg)));
+}
+
+let artworks = PLACEHOLDERS.map((p,i)=>({
+  id:i, title:p.title, tag:p.tag, desc:p.desc,
+  src:null, isPlaceholder:true,
+  aspect:[ASPECT_W[i],ASPECT_H[i]]
+}));
+
+let currentFilter='all';
+let filtered=[];
+let lbIdx=0;
+
+function getAllTags(){
+  const t=new Set(artworks.map(a=>a.tag));
+  return [...t];
+}
+
+function updateFilters(){
+  const row=document.getElementById('filter-row');
+  const tags=getAllTags();
+  row.innerHTML='<button class="tag-btn'+(currentFilter==='all'?' active':'')+'" data-filter="all">All Works</button>';
+  tags.forEach(tag=>{
+    const b=document.createElement('button');
+    b.className='tag-btn'+(currentFilter===tag?' active':'');
+    b.dataset.filter=tag;
+    b.textContent=tag;
+    row.appendChild(b);
+  });
+  row.querySelectorAll('.tag-btn').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      currentFilter=btn.dataset.filter;
+      updateFilters();render();
+    });
+  });
+}
+
+function render(){
+  filtered=currentFilter==='all'?[...artworks]:artworks.filter(a=>a.tag===currentFilter);
+  const grid=document.getElementById('masonry');
+  grid.innerHTML='';
+  filtered.forEach((art,idx)=>{
+    const src=art.src||makeSVG(art.id,art.title,art.tag);
+    const div=document.createElement('div');
+    div.className='art-item';
+    div.style.animationDelay=(idx*0.05)+'s';
+    div.innerHTML=`<div class="art-img-wrap"><img class="art-img" src="${src}" loading="lazy" alt="${art.title}"/></div><div class="art-overlay"><div class="art-name">${art.title}</div><div class="art-tag">${art.tag}</div></div><div class="art-badge">${art.tag}</div>`;
+    div.addEventListener('click',()=>openLB(idx));
+    grid.appendChild(div);
+  });
+  document.getElementById('stat-total').textContent=artworks.length;
+  document.getElementById('stat-tags').textContent=getAllTags().length;
+}
+
+function openLB(idx){
+  lbIdx=idx;updateLB();
+  document.getElementById('lightbox').classList.add('open');
+}
+function updateLB(){
+  const art=filtered[lbIdx];
+  const src=art.src||makeSVG(art.id,art.title,art.tag);
+  document.getElementById('lb-img').src=src;
+  document.getElementById('lb-title').textContent=art.title;
+  document.getElementById('lb-tag').textContent=art.tag;
+  document.getElementById('lb-desc').textContent=art.desc;
+  document.getElementById('lb-counter').textContent=String(lbIdx+1).padStart(2,'0')+' / '+String(filtered.length).padStart(2,'0');
+}
+document.getElementById('lb-close').addEventListener('click',()=>document.getElementById('lightbox').classList.remove('open'));
+document.getElementById('lightbox').addEventListener('click',e=>{if(e.target===document.getElementById('lightbox'))document.getElementById('lightbox').classList.remove('open');});
+document.getElementById('lb-prev').addEventListener('click',()=>{lbIdx=(lbIdx-1+filtered.length)%filtered.length;updateLB();});
+document.getElementById('lb-next').addEventListener('click',()=>{lbIdx=(lbIdx+1)%filtered.length;updateLB();});
+document.addEventListener('keydown',e=>{
+  if(!document.getElementById('lightbox').classList.contains('open'))return;
+  if(e.key==='Escape')document.getElementById('lightbox').classList.remove('open');
+  if(e.key==='ArrowLeft'){lbIdx=(lbIdx-1+filtered.length)%filtered.length;updateLB();}
+  if(e.key==='ArrowRight'){lbIdx=(lbIdx+1)%filtered.length;updateLB();}
+});
+
+// UPLOAD
+const zone=document.getElementById('upload-zone');
+const fi=document.getElementById('file-input');
+zone.addEventListener('dragover',e=>{e.preventDefault();zone.classList.add('drag-over');});
+zone.addEventListener('dragleave',()=>zone.classList.remove('drag-over'));
+zone.addEventListener('drop',e=>{e.preventDefault();zone.classList.remove('drag-over');[...e.dataTransfer.files].forEach(handleFile);});
+fi.addEventListener('change',e=>{[...e.target.files].forEach(handleFile);fi.value='';});
+
+const ANIME_TAGS=['Fan Art','Original','Mecha','Fantasy','Cyberpunk','Soft Art','Action','Landscape'];
+function handleFile(file){
+  if(!file.type.startsWith('image/'))return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    const name=file.name.replace(/\.[^.]+$/,'').replace(/[-_]/g,' ');
+    artworks.unshift({
+      id:Date.now(),title:name,
+      tag:ANIME_TAGS[artworks.length%ANIME_TAGS.length],
+      desc:'Original artwork added to the collection.',
+      src:ev.target.result,isPlaceholder:false,
+      aspect:[4,3]
+    });
+    updateFilters();render();
+    document.getElementById('gallery').scrollIntoView({behavior:'smooth'});
+  };
+  reader.readAsDataURL(file);
+}
+
+updateFilters();render();
+</script>
+</body>
+</html>
